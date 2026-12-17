@@ -2,7 +2,7 @@
 #define TOKEN_H_
 
 #include "span.h"
-#include "tokenkind.c"
+#include "tokenkind.h"
 
 typedef struct Token
 {
