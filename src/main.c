@@ -1,1 +1,44 @@
-int main(void) {}
+#include <stdio.h>
+
+#include "diagnostic.h"
+#include "dmsg.h"
+#include "lexer.h"
+
+int main(void)
+{
+    Lexer lexer;
+    if (!lexer_new("    # This is a comment after whitespace", &lexer))
+    {
+        printf("[ERROR] failed to create lexer\n");
+        return 1;
+    }
+
+    LexerOutput output;
+    if (!lex(&lexer, &output))
+    {
+        printf("[ERROR] failed to lex source code\n");
+        return 1;
+    }
+
+    if (!output.isok)
+    {
+        switch (output.as.error.code)
+        {
+        case DC_001:
+            printf("[ERROR] ");
+            printf(dmsg[DC_001], output.as.error.as.dc001.chr);
+            putchar('\n');
+            break;
+
+        case DC_COUNT:
+        default:
+            printf("[ERROR] unkown error while lexing\n");
+        }
+    }
+    else
+    {
+        printf("[SUCCESS] lexing succeeded and produced %zu tokens\n", output.as.tokens.length);
+    }
+
+    return 0;
+}

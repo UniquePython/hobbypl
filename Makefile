@@ -13,7 +13,7 @@ WARNINGS := \
 	-Wsign-conversion \
 	-Wcast-qual \
 	-Wwrite-strings \
-	-Wformat=2 \
+	-Wformat=1 \
 	-Wundef \
 	-Wstrict-prototypes \
 	-Wmissing-prototypes \

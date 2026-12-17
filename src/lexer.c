@@ -130,16 +130,19 @@ bool lex(Lexer *lexer, LexerOutput *out)
     skip_trivia(lexer);
     if (!is_at_end(lexer))
     {
+        dynarr_destroy(&tokens);
         *out = lexer_err((Diagnostic){
             .code = DC_001,
             .as.dc001.chr = peek(lexer),
         });
-        return false;
+        return true;
     }
     else
     {
         Token token = token_eof(lexer->cursor);
-        dynarr_push(&tokens, &token);
+        if (!dynarr_push(&tokens, &token))
+            return false;
+
         *out = lexer_ok(tokens);
         return true;
     }
