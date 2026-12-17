@@ -2,6 +2,7 @@
 
 #include "checkedmath.h"
 #include "lexer.h"
+#include "token.h"
 
 // === HELPERS ===
 
@@ -65,29 +66,6 @@ static void skip_whitespace(Lexer *lexer)
         advance(lexer);
 }
 
-static inline bool is_whitespace(char chr)
-{
-    switch (chr)
-    {
-    case '\t':
-    case '\n':
-    case '\v':
-    case '\f':
-    case '\r':
-    case ' ':
-        return true;
-
-    default:
-        return false;
-    }
-}
-
-static void skip_whitespace(Lexer *lexer)
-{
-    while (is_whitespace(peek(lexer)))
-        advance(lexer);
-}
-
 static void skip_comment(Lexer *lexer)
 {
     if (peek(lexer) == '#')
@@ -109,6 +87,26 @@ static void skip_trivia(Lexer *lexer)
 
 // === PUBLIC API ===
 
+// ====== LexerOutput ======
+
+LexerOutput lexer_ok(DynArr tokens)
+{
+    return (LexerOutput){
+        .isok = true,
+        .as.tokens = tokens,
+    };
+}
+
+LexerOutput lexer_err(Diagnostic diagnostic)
+{
+    return (LexerOutput){
+        .isok = false,
+        .as.error = diagnostic,
+    };
+}
+
+// ====== Lexer ======
+
 bool lexer_new(const char *source, Lexer *out)
 {
     if (source == NULL || out == NULL)
@@ -121,4 +119,28 @@ bool lexer_new(const char *source, Lexer *out)
     };
 
     return true;
+}
+
+bool lex(Lexer *lexer, LexerOutput *out)
+{
+    DynArr tokens;
+    if (!dynarr_new(ITEM_BY_VALUE(Token), 0, &tokens))
+        return false;
+
+    skip_trivia(lexer);
+    if (!is_at_end(lexer))
+    {
+        *out = lexer_err((Diagnostic){
+            .code = DC_001,
+            .as.dc001.chr = peek(lexer),
+        });
+        return false;
+    }
+    else
+    {
+        Token token = token_eof(lexer->cursor);
+        dynarr_push(&tokens, &token);
+        *out = lexer_ok(tokens);
+        return true;
+    }
 }

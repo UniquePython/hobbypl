@@ -11,4 +11,7 @@ typedef struct Token
 
 } Token;
 
+Token token_new(TokenKind kind, Span span);
+Token token_eof(size_t at);
+
 #endif

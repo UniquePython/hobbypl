@@ -7,15 +7,6 @@
 #include "diagnostic.h"
 #include "dynarr.h"
 
-typedef struct Lexer
-{
-    const char *source;
-    size_t length;
-
-    size_t cursor;
-
-} Lexer;
-
 typedef struct LexerOutput
 {
     bool isok;
@@ -28,6 +19,18 @@ typedef struct LexerOutput
     } as;
 
 } LexerOutput;
+
+LexerOutput lexer_ok(DynArr tokens);
+LexerOutput lexer_err(Diagnostic diagnostic);
+
+typedef struct Lexer
+{
+    const char *source;
+    size_t length;
+
+    size_t cursor;
+
+} Lexer;
 
 bool lexer_new(const char *source, Lexer *out);
 
