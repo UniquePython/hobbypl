@@ -42,6 +42,71 @@ static char advance(Lexer *lexer)
     return current;
 }
 
+static inline bool is_whitespace(char chr)
+{
+    switch (chr)
+    {
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case '\r':
+    case ' ':
+        return true;
+
+    default:
+        return false;
+    }
+}
+
+static void skip_whitespace(Lexer *lexer)
+{
+    while (is_whitespace(peek(lexer)))
+        advance(lexer);
+}
+
+static inline bool is_whitespace(char chr)
+{
+    switch (chr)
+    {
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case '\r':
+    case ' ':
+        return true;
+
+    default:
+        return false;
+    }
+}
+
+static void skip_whitespace(Lexer *lexer)
+{
+    while (is_whitespace(peek(lexer)))
+        advance(lexer);
+}
+
+static void skip_comment(Lexer *lexer)
+{
+    if (peek(lexer) == '#')
+        while (!is_at_end(lexer) && peek(lexer) != '\n')
+            advance(lexer);
+}
+
+static void skip_trivia(Lexer *lexer)
+{
+    for (;;)
+    {
+        skip_whitespace(lexer);
+        skip_comment(lexer);
+
+        if (is_at_end(lexer) || (!is_whitespace(peek(lexer)) && peek(lexer) != '#'))
+            break;
+    }
+}
+
 // === PUBLIC API ===
 
 bool lexer_new(const char *source, Lexer *out)
