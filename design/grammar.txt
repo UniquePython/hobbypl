@@ -1,0 +1,46 @@
+letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+nonzero digit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+identifier = letter , { letter | digit } ;
+integer literal = "0" | ( nonzero digit , { digit } ) ;
+boolean literal = "true" | "false" ;
+unit literal = "unit" ;
+type name = "i32" | "bool" | "unit" ;
+
+uninit literal = "uninit" ;
+literal = integer literal | boolean literal | unit literal | uninit literal ;
+
+break expression = "break" ;
+continue expression = "continue" ;
+return expression = "return" , expression ;
+
+mutability modifier = "const" | "mut" ;
+variable declaration = "let" , mutability modifier , identifier , ":" , type name , "=" , expression , ";" ;
+
+function declaration = "fn" , identifier , "(" , [ parameter list ] , ")" , ":" , type name , block expression ;
+parameter list = parameter , { "," , parameter } , [ "," ] ;
+parameter = mutability modifier , identifier , ":" , type name ;
+
+call expression = identifier , "(" , [ argument list ] , ")" ;
+argument list = expression , { "," , expression } , [ "," ] ;
+
+program = { function declaration } ;
+
+expression = assignment expression ;
+assignment expression = identifier , "=" , assignment expression | logical or expression ;
+logical or expression = logical and expression , { "||" , logical and expression } ;
+logical and expression = equality expression , { "&&" , equality expression } ;
+equality expression = relational expression , { ( "==" | "!=" ) , relational expression } ;
+relational expression = additive expression , { ( "<" | ">" | "<=" | ">=" ) , additive expression } ;
+additive expression = multiplicative expression , { ( "+" | "-" ) , multiplicative expression } ;
+multiplicative expression = unary expression , { ( "*" | "/" | "%" ) , unary expression } ;
+unary expression = ( "-" | "!" ) , unary expression | primary expression ;
+primary expression = literal | identifier | "(" , expression , ")" | block expression | if expression | while expression | break expression | continue expression | return expression | call expression ;
+
+block expression = "{" , { statement } , [ expression ] , "}" ;
+if expression = "if" , "(" , expression , ")" , block expression , "else" , ( if expression | block expression ) ;
+while expression = "while" , "(" , expression , ")" , block expression ;
+
+statement = variable declaration | expression statement | when statement ;
+expression statement = expression , ";" ;
+when statement = "when" , "(" , expression , ")" , block expression , ";" ;
