@@ -23,6 +23,10 @@ typedef enum TokenKind
     TK_UNIT,
     TK_UNINIT,
 
+    // Literals
+
+    TK_INT_LIT,
+
     // Punctuation
 
     TK_PLUS,
