@@ -1,3 +1,5 @@
+#include "string.h"
+
 #include "lexer.h"
 
 bool lexer_new(const char *source, Lexer *out)
@@ -7,6 +9,7 @@ bool lexer_new(const char *source, Lexer *out)
 
     *out = (Lexer){
         .source = source,
+        .length = strlen(source),
         .cursor = 0,
     };
 
