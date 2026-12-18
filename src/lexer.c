@@ -67,26 +67,12 @@ static inline bool is_at_end(const Lexer *lexer)
     return lexer->cursor >= lexer->length;
 }
 
-static char peek_by(const Lexer *lexer, size_t offset)
+static inline char peek(const Lexer *lexer)
 {
     if (is_at_end(lexer))
         return '\0';
 
-    size_t index;
-    if (!checked_add_size(lexer->cursor, offset, &index) || index >= lexer->length)
-        return '\0';
-
-    return lexer->source[index];
-}
-
-static inline char peek(const Lexer *lexer)
-{
-    return peek_by(lexer, 0);
-}
-
-static inline char next(const Lexer *lexer)
-{
-    return peek_by(lexer, 1);
+    return lexer->source[lexer->cursor];
 }
 
 static char advance(Lexer *lexer)

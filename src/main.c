@@ -7,7 +7,7 @@
 int main(void)
 {
     Lexer lexer;
-    if (!lexer_new("123 let 456const mut fn if else when while break continue return i32 bool true false unit uninit ident789 ( ) { } ; , : + - * / % == != < <= > >= && || ! # This is a comment", &lexer))
+    if (!lexer_new("123 let const mut fn if else when while break continue return i32 bool true false unit uninit ident789 ( ) { } ; , : + - * / % == != < <= > >= && || ! # This is a comment", &lexer))
     {
         printf("[ERROR] failed to create lexer\n");
         return 1;
