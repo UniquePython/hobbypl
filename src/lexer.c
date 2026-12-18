@@ -254,6 +254,25 @@ static bool lex_word(Lexer *lexer, size_t start, DynArr *tokens, bool *out_match
     return true;
 }
 
+static bool lex_num(Lexer *lexer, size_t start, DynArr *tokens, bool *out_matched)
+{
+    *out_matched = false;
+
+    if (!is_num(peek(lexer)))
+        return true;
+
+    while (is_num(peek(lexer)))
+        advance(lexer);
+
+    Token token = token_new(TK_INT_LIT, span_new(start, lexer->cursor));
+
+    if (!dynarr_push(tokens, &token))
+        return false;
+
+    *out_matched = true;
+    return true;
+}
+
 // === PUBLIC API ===
 
 // ====== LexerOutput ======
@@ -319,6 +338,15 @@ bool lex(Lexer *lexer, LexerOutput *out)
 
         bool matched;
         if (!lex_punct(lexer, start, &tokens, &matched))
+            goto cleanup;
+
+        if (matched)
+            continue;
+
+        // === NUMBER ===
+
+        matched = false;
+        if (!lex_num(lexer, start, &tokens, &matched))
             goto cleanup;
 
         if (matched)
