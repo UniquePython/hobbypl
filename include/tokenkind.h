@@ -59,6 +59,7 @@ typedef enum TokenKind
     // --- Special
 
     TK_EOF,
+    TK_NONE,
 
 } TokenKind;
 
