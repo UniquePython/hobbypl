@@ -38,6 +38,7 @@ void dynarr_destroy(DynArr *dynarr);
 bool dynarr_reserve(DynArr *dynarr, size_t capacity);
 
 bool dynarr_push(DynArr *dynarr, const void *item);
+bool dynarr_push_many(DynArr *dynarr, const void *items, size_t count);
 
 void *dynarr_get(DynArr *dynarr, size_t index);
 

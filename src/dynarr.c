@@ -96,6 +96,30 @@ bool dynarr_push(DynArr *dynarr, const void *item)
     return true;
 }
 
+bool dynarr_push_many(DynArr *dynarr, const void *items, size_t count)
+{
+    if (dynarr == NULL)
+        return false;
+
+    if (count == 0)
+        return true;
+
+    if (items == NULL)
+        return false;
+
+    size_t _;
+    if (!checked_mul_size(count - 1, dynarr->item.size, &_))
+        return false;
+
+    const unsigned char *bytes = items;
+
+    for (size_t index = 0; index < count; index++)
+        if (!dynarr_push(dynarr, bytes + index * dynarr->item.size))
+            return false;
+
+    return true;
+}
+
 void *dynarr_get(DynArr *dynarr, size_t index)
 {
     if (dynarr == NULL || index >= dynarr->length)
