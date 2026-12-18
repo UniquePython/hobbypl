@@ -6,14 +6,14 @@
 
 // === DATA ===
 
-typedef struct PunctRule
+typedef struct TokenRule
 {
     const char *text;
     TokenKind kind;
 
-} PunctRule;
+} TokenRule;
 
-static const PunctRule PUNCT_TABLE[] = {
+static const TokenRule PUNCT_TABLE[] = {
     {"(", TK_LPAREN},
     {")", TK_RPAREN},
     {"{", TK_LBRACE},
@@ -36,6 +36,27 @@ static const PunctRule PUNCT_TABLE[] = {
     {"||", TK_PIPEPIPE},
     {"!", TK_BANG},
     {"=", TK_EQ},
+    {NULL, TK_NONE},
+};
+
+static const TokenRule KEYWORD_TABLE[] = {
+    {"let", TK_LET},
+    {"const", TK_CONST},
+    {"mut", TK_MUT},
+    {"fn", TK_FN},
+    {"if", TK_IF},
+    {"else", TK_ELSE},
+    {"when", TK_WHEN},
+    {"while", TK_WHILE},
+    {"break", TK_BREAK},
+    {"continue", TK_CONTINUE},
+    {"return", TK_RETURN},
+    {"i32", TK_I32},
+    {"bool", TK_BOOL},
+    {"true", TK_TRUE},
+    {"false", TK_FALSE},
+    {"unit", TK_UNIT},
+    {"uninit", TK_UNINIT},
     {NULL, TK_NONE},
 };
 
@@ -138,10 +159,10 @@ static bool lex_eof(const Lexer *lexer, DynArr *tokens, bool *out_eof)
 
 static bool match_punct(const Lexer *lexer, TokenKind *out_kind, size_t *out_len)
 {
-    const PunctRule *best = NULL;
+    const TokenRule *best = NULL;
     size_t best_len = 0;
 
-    for (const PunctRule *rule = PUNCT_TABLE; rule->text != NULL && rule->kind != TK_NONE; rule++)
+    for (const TokenRule *rule = PUNCT_TABLE; rule->text != NULL && rule->kind != TK_NONE; rule++)
     {
         size_t rule_len = strlen(rule->text);
 
@@ -179,6 +200,50 @@ static bool lex_punct(Lexer *lexer, size_t start, DynArr *tokens, bool *out_matc
         return true;
 
     lexer->cursor += len;
+
+    Token token = token_new(kind, span_new(start, lexer->cursor));
+
+    if (!dynarr_push(tokens, &token))
+        return false;
+
+    *out_matched = true;
+    return true;
+}
+
+static inline bool is_al(char chr)
+{
+    return ('A' <= chr && chr <= 'Z') || ('a' <= chr && chr <= 'z');
+}
+
+static inline bool is_num(char chr)
+{
+    return '0' <= chr && chr <= '9';
+}
+
+static inline bool is_alnum(char chr)
+{
+    return is_al(chr) || is_num(chr);
+}
+
+static void lookup_keyword(const char *text, size_t len, TokenKind *out_kind)
+{
+    for (const TokenRule *rule = KEYWORD_TABLE; rule->text != NULL && rule->kind != TK_NONE; rule++)
+        if (strlen(rule->text) == len && strncmp(rule->text, text, len) == 0)
+            *out_kind = rule->kind;
+}
+
+static bool lex_word(Lexer *lexer, size_t start, DynArr *tokens, bool *out_matched)
+{
+    *out_matched = false;
+
+    if (!is_alnum(peek(lexer)))
+        return false;
+
+    while (is_alnum(peek(lexer)))
+        advance(lexer);
+
+    TokenKind kind = TK_IDENTIFIER;
+    lookup_keyword(lexer->source + start, lexer->cursor - start, &kind);
 
     Token token = token_new(kind, span_new(start, lexer->cursor));
 
@@ -243,10 +308,7 @@ bool lex(Lexer *lexer, LexerOutput *out)
 
         bool eof;
         if (!lex_eof(lexer, &tokens, &eof))
-        {
-            dynarr_destroy(&tokens);
-            return false;
-        }
+            goto cleanup;
 
         if (eof)
             break;
@@ -257,10 +319,16 @@ bool lex(Lexer *lexer, LexerOutput *out)
 
         bool matched;
         if (!lex_punct(lexer, start, &tokens, &matched))
-        {
-            dynarr_destroy(&tokens);
-            return false;
-        }
+            goto cleanup;
+
+        if (matched)
+            continue;
+
+        // === WORD ===
+
+        matched = false;
+        if (!lex_word(lexer, start, &tokens, &matched))
+            goto cleanup;
 
         if (matched)
             continue;
@@ -281,4 +349,8 @@ bool lex(Lexer *lexer, LexerOutput *out)
 
     *out = lexer_ok(tokens);
     return true;
+
+cleanup:
+    dynarr_destroy(&tokens);
+    return false;
 }
