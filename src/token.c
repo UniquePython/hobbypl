@@ -10,5 +10,5 @@ Token token_new(TokenKind kind, Span span)
 
 Token token_eof(size_t at)
 {
-    return token_new(TK_EOF, span_at(at));
+    return token_new(TK_EOF, span_zero(at));
 }

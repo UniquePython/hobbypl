@@ -2,12 +2,12 @@
 #define DIAGNOSTIC_H_
 
 #include "dcode.h"
-#include "ddata.h"
+#include "span.h"
 
 typedef struct Diagnostic
 {
     DCode code;
-    DData as;
+    Span span;
 
 } Diagnostic;
 

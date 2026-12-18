@@ -363,13 +363,11 @@ bool lex(Lexer *lexer, LexerOutput *out)
 
         // === ERROR: DC_001 ===
 
-        char chr = peek(lexer);
-
         dynarr_destroy(&tokens);
 
         *out = lexer_err((Diagnostic){
             .code = DC_001,
-            .as.dc001.chr = chr,
+            .span = span_at(lexer->cursor),
         });
 
         return true;
