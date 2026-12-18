@@ -13,9 +13,6 @@ typedef struct PunctRule
 
 } PunctRule;
 
-#define PUNCT_TABLE_LAST \
-    (PunctRule) { .text = NULL, .kind = TK_NONE }
-
 static const PunctRule PUNCT_TABLE[] = {
     {"(", TK_LPAREN},
     {")", TK_RPAREN},
@@ -39,7 +36,7 @@ static const PunctRule PUNCT_TABLE[] = {
     {"||", TK_PIPEPIPE},
     {"!", TK_BANG},
     {"=", TK_EQ},
-    PUNCT_TABLE_LAST,
+    {NULL, TK_NONE},
 };
 
 // === HELPERS ===

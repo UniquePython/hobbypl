@@ -7,7 +7,7 @@
 int main(void)
 {
     Lexer lexer;
-    if (!lexer_new("    # This is a comment after whitespace", &lexer))
+    if (!lexer_new("( ) { } ; , : + - * / % == != < <= > >= && || ! # This is a comment", &lexer))
     {
         printf("[ERROR] failed to create lexer\n");
         return 1;
