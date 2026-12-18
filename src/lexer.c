@@ -237,7 +237,7 @@ static bool lex_word(Lexer *lexer, size_t start, DynArr *tokens, bool *out_match
     *out_matched = false;
 
     if (!is_alnum(peek(lexer)))
-        return false;
+        return true;
 
     while (is_alnum(peek(lexer)))
         advance(lexer);
