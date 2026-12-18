@@ -64,7 +64,7 @@ static const TokenRule KEYWORD_TABLE[] = {
 
 static inline bool is_at_end(const Lexer *lexer)
 {
-    return lexer->cursor >= lexer->length;
+    return lexer->cursor >= lexer->source.length;
 }
 
 static inline char peek(const Lexer *lexer)
@@ -72,7 +72,7 @@ static inline char peek(const Lexer *lexer)
     if (is_at_end(lexer))
         return '\0';
 
-    return lexer->source[lexer->cursor];
+    return lexer->source.text[lexer->cursor];
 }
 
 static char advance(Lexer *lexer)
@@ -153,10 +153,10 @@ static bool match_punct(const Lexer *lexer, TokenKind *out_kind, size_t *out_len
         size_t rule_len = strlen(rule->text);
 
         size_t end;
-        if (!checked_add_size(lexer->cursor, rule_len, &end) || end > lexer->length)
+        if (!checked_add_size(lexer->cursor, rule_len, &end) || end > lexer->source.length)
             continue;
 
-        if (strncmp(&lexer->source[lexer->cursor], rule->text, rule_len) != 0)
+        if (strncmp(&lexer->source.text[lexer->cursor], rule->text, rule_len) != 0)
             continue;
 
         if (best == NULL || rule_len > best_len)
@@ -229,7 +229,7 @@ static bool lex_word(Lexer *lexer, size_t start, DynArr *tokens, bool *out_match
         advance(lexer);
 
     TokenKind kind = TK_IDENTIFIER;
-    lookup_keyword(lexer->source + start, lexer->cursor - start, &kind);
+    lookup_keyword(lexer->source.text + start, lexer->cursor - start, &kind);
 
     Token token = token_new(kind, span_new(start, lexer->cursor));
 
@@ -281,18 +281,12 @@ LexerOutput lexer_err(Diagnostic diagnostic)
 
 // ====== Lexer ======
 
-bool lexer_new(const char *source, Lexer *out)
+Lexer lexer_new(Source source)
 {
-    if (source == NULL || out == NULL)
-        return false;
-
-    *out = (Lexer){
+    return (Lexer){
         .source = source,
-        .length = strlen(source),
         .cursor = 0,
     };
-
-    return true;
 }
 
 bool lex(Lexer *lexer, LexerOutput *out)

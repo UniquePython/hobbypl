@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "diagnostic.h"
 #include "dmsg.h"
@@ -6,12 +7,13 @@
 
 int main(void)
 {
-    Lexer lexer;
-    if (!lexer_new("123 let const mut fn if else when while break continue return i32 bool true false unit uninit ident789 ( ) { } ; , : + - * / % == != < <= > >= && || ! # This is a comment", &lexer))
-    {
-        printf("[ERROR] failed to create lexer\n");
-        return 1;
-    }
+    const char *code = "123 let const mut fn if else when while break continue return i32 bool true false unit uninit ident789 ( ) { } ; , : + - * / % == != < <= > >= && || ! # This is a comment";
+    Source source = {
+        .text = code,
+        .length = strlen(code),
+    };
+
+    Lexer lexer = lexer_new(source);
 
     LexerOutput output;
     if (!lex(&lexer, &output))
@@ -29,7 +31,7 @@ int main(void)
         {
             Span span = output.as.error.span;
             printf("[ERROR] ");
-            printf(dmsg[output.as.error.code], (int)(span.end - span.start), lexer.source + span.start);
+            printf(dmsg[output.as.error.code], (int)(span.end - span.start), lexer.source.text + span.start);
             putchar('\n');
             break;
         }

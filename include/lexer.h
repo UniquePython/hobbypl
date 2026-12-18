@@ -6,6 +6,7 @@
 
 #include "diagnostic.h"
 #include "dynarr.h"
+#include "source.h"
 
 typedef struct LexerOutput
 {
@@ -25,14 +26,12 @@ LexerOutput lexer_err(Diagnostic diagnostic);
 
 typedef struct Lexer
 {
-    const char *source;
-    size_t length;
-
+    Source source;
     size_t cursor;
 
 } Lexer;
 
-bool lexer_new(const char *source, Lexer *out);
+Lexer lexer_new(Source source);
 
 bool lex(Lexer *lexer, LexerOutput *out);
 
