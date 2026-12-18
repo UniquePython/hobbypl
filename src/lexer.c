@@ -236,7 +236,7 @@ static bool lex_word(Lexer *lexer, size_t start, DynArr *tokens, bool *out_match
 {
     *out_matched = false;
 
-    if (!is_alnum(peek(lexer)))
+    if (!is_al(peek(lexer)))
         return true;
 
     while (is_alnum(peek(lexer)))
@@ -343,15 +343,6 @@ bool lex(Lexer *lexer, LexerOutput *out)
         if (matched)
             continue;
 
-        // === NUMBER ===
-
-        matched = false;
-        if (!lex_num(lexer, start, &tokens, &matched))
-            goto cleanup;
-
-        if (matched)
-            continue;
-
         // === WORD ===
 
         matched = false;
@@ -361,14 +352,37 @@ bool lex(Lexer *lexer, LexerOutput *out)
         if (matched)
             continue;
 
-        // === ERROR: DC_001 ===
+        // === NUMBER ===
+
+        bool num_matched;
+        if (!lex_num(lexer, start, &tokens, &num_matched))
+            goto cleanup;
+
+        bool word_matched;
+        if (!lex_word(lexer, start, &tokens, &word_matched))
+            goto cleanup;
+
+        if (num_matched && !word_matched)
+            continue;
+
+        // === ERROR ===
 
         dynarr_destroy(&tokens);
 
-        *out = lexer_err((Diagnostic){
-            .code = DC_001,
-            .span = span_at(lexer->cursor),
-        });
+        if (word_matched)
+        {
+            *out = lexer_err((Diagnostic){
+                .code = DC_002,
+                .span = span_new(start, lexer->cursor),
+            });
+        }
+        else
+        {
+            *out = lexer_err((Diagnostic){
+                .code = DC_001,
+                .span = span_at(lexer->cursor),
+            });
+        }
 
         return true;
     }

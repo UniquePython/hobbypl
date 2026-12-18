@@ -25,10 +25,11 @@ int main(void)
         switch (output.as.error.code)
         {
         case DC_001:
+        case DC_002:
         {
             Span span = output.as.error.span;
             printf("[ERROR] ");
-            printf(dmsg[DC_001], (int)(span.end - span.start), lexer.source + span.start);
+            printf(dmsg[output.as.error.code], (int)(span.end - span.start), lexer.source + span.start);
             putchar('\n');
             break;
         }
